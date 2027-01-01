@@ -1,68 +1,80 @@
-# Food Photo Tracker Bot
+# PlateLens Bot
 
-Telegram bot that estimates meal calories and macronutrients from a food photo using Google Gemini. A user can save parsed estimates to a daily log, review intake, record weight, and request a 30-day report.
+<p align="center">
+  <a href="https://t.me/PlateLens_Bot"><img src="https://img.shields.io/badge/Status-Live%20%2F%20Running-brightgreen" alt="Status: Live / Running"></a>
+  <a href="https://t.me/PlateLens_Bot"><img src="https://img.shields.io/badge/Open-Telegram%20Bot-26A5E4?logo=telegram&logoColor=white" alt="Open Telegram Bot"></a>
+</p>
 
-## Commands
+**PlateLens Bot** estimates meal composition, calories, and macronutrients from a food photo. It can add a parsed estimate to a personal daily log and report daily intake and weight history.
 
-- `/start` — show instructions.
-- `/profile` — enter profile data and choose activity and goal.
-- `/today` — show the current day's totals.
-- `/weight 64.5` — record today's weight.
-- `/undo` — remove the latest meal recorded today.
-- `/report` — show a 30-day summary.
-- `/forget` — delete the bot's stored profile, weights, and meal records for the Telegram user.
+[Open Telegram Bot](https://t.me/PlateLens_Bot)
 
-## Requirements
+## Features
 
-- Python 3 (the supplied files do not declare a minimum version).
-- A Telegram bot token.
-- A Google Gemini API key.
-- A PostgreSQL database URL accepted by `asyncpg`.
+- Analyze a food photo with an optional caption containing ingredients, quantities, or cooking details.
+- Accept a text clarification sent as a reply to the original photo.
+- Return an estimated dish, portion weight, calories, protein, fat, and carbohydrates.
+- Offer an **Add to diary** button when the response can be parsed.
+- Collect profile inputs and calculate a daily target from age, height, weight, sex, activity, and goal.
+- Show today's intake with `/today`; update weight with `/weight`; remove the latest meal with `/undo`.
+- Provide a 30-day summary with `/report` and delete the bot's stored profile, meals, and weight records with `/forget`.
 
-Create and activate a virtual environment, then install dependencies:
+## Screenshots
+
+Actual Telegram interface screenshots are not included in this draft. Add owner-provided captures of `/start`, a food-photo analysis, and the daily or 30-day report here before publishing this section.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Telegram user] --> A[aiogram handlers]
+    A --> P[Download photo and combine caption]
+    P --> G[Google Gemini API]
+    G --> R[Parse meal estimate]
+    R -->|parsed| D[Add to diary button]
+    D --> DB[(PostgreSQL via asyncpg)]
+    A -->|profile, today, weight, undo, report, forget| DB
+    A --> H[aiohttp webhook or Telegram polling]
+```
+
+`bot.py` configures the Telegram bot, Gemini client, command handlers, webhook, and health endpoint. `tracker.py` implements profile and diary commands, calculations, and PostgreSQL operations. When `RENDER_EXTERNAL_URL` is set, the app configures a webhook; otherwise it polls Telegram.
+
+## Technology
+
+- Python
+- aiogram 3
+- Google Gen AI SDK (`google-genai`)
+- PostgreSQL with `asyncpg`
+- aiohttp for webhook serving
+
+## Run locally
+
+Requirements: Python 3, a Telegram bot token, a Gemini API key, and a reachable PostgreSQL database.
 
 ```bash
 python -m venv .venv
 python -m pip install -r requirements.txt
-```
-
-Set these required environment variables before starting the bot:
-
-- `BOT_TOKEN`
-- `GEMINI_API_KEY`
-- `DATABASE_URL`
-
-Optional variables:
-
-- `GEMINI_MODEL` (default in code: `gemini-3.5-flash-lite`)
-- `TZ_OFFSET` (default: `3`, whole-hour offset)
-- `PORT` (default: `10000`)
-- `RENDER_EXTERNAL_URL` (when set, the app configures a webhook at `/webhook`; when absent, it uses Telegram polling)
-
-The `.env.example` file lists variable names. The application reads environment variables directly and does not load a `.env` file automatically. Do not put real credentials in source files or commit them.
-
-After setting the variables, start the bot with:
-
-```bash
 python bot.py
 ```
 
+Set `BOT_TOKEN`, `GEMINI_API_KEY`, and `DATABASE_URL` in the process environment before running. The app does not load `.env` files automatically. `.env.example` lists the variable names without credentials; do not commit real keys.
+
+Optional variables: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `TZ_OFFSET` (default `3`), `PORT` (default `10000`), and `RENDER_EXTERNAL_URL` for webhook mode.
+
 ## Data and limitations
 
-The bot sends meal photos and accompanying captions to the Gemini API for analysis. It stores Telegram user IDs, profile values, recorded weights, and meal estimates in PostgreSQL. `/forget` deletes the bot's stored records for that user.
+Food photos and captions are sent to Gemini for analysis. PostgreSQL stores Telegram user IDs, profile values, recorded weights, and meal estimates. `/forget` deletes the bot's records for the user who runs it.
 
-Photo-based calorie and macronutrient values are estimates and can be inaccurate. They are not medical or dietary advice. The code also computes a daily target from user-entered profile data; consult a qualified health professional for health decisions.
+Portion sizes and nutrition values from photos are estimates and may be inaccurate. They are informational and are not medical or dietary advice.
 
 ## Checks
 
-There is no test suite, lint configuration, or packaging/build configuration in the supplied files. Syntax can be checked with:
+The supplied project has no automated test suite, lint configuration, or build step. Check Python syntax with:
 
 ```bash
 python -m py_compile bot.py tracker.py
 ```
 
-The bot cannot be fully exercised without valid Telegram and Gemini credentials and a reachable PostgreSQL database.
-
 ## License
 
-No license was supplied. Add a license only after deciding how you want others to use this code.
+No license was supplied with the project.
