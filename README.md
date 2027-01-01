@@ -21,13 +21,13 @@
 
 ## Screenshots
 
+Real Telegram interface captures. The account name and avatar are obscured in the meal-analysis screenshot.
+
 ### `/start`
 
-![PlateLens Bot start screen and available commands](screenshots/start.png)
-
-### Food-photo analysis and daily summary
-
-![PlateLens Bot meal analysis and daily nutrition summary](screenshots/meal-analysis-and-today.png)
+| Start screen | Meal analysis and daily summary |
+| --- | --- |
+| <img src="screenshots/start.png" alt="PlateLens Bot start screen and available commands" width="360"> | <img src="screenshots/meal-analysis-and-today.png" alt="PlateLens Bot meal analysis and daily nutrition summary" width="360"> |
 
 ## Architecture
 
@@ -75,9 +75,10 @@ Portion sizes and nutrition values from photos are estimates and may be inaccura
 
 ## Checks
 
-The supplied project has no automated test suite, lint configuration, or build step. Check Python syntax with:
+The project has no lint configuration or build step. Run the unit tests and syntax check with:
 
 ```bash
+python -m unittest discover -s tests -v
 python -m py_compile bot.py tracker.py
 ```
 
