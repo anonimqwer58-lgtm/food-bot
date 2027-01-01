@@ -21,7 +21,13 @@
 
 ## Screenshots
 
-Actual Telegram interface screenshots are not included in this draft. Add owner-provided captures of `/start`, a food-photo analysis, and the daily or 30-day report here before publishing this section.
+### `/start`
+
+![PlateLens Bot start screen and available commands](screenshots/start.png)
+
+### Food-photo analysis and daily summary
+
+![PlateLens Bot meal analysis and daily nutrition summary](screenshots/meal-analysis-and-today.png)
 
 ## Architecture
 
